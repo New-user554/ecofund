@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peer-to-Peer Lending</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; font-family:'Inter',sans-serif;}
+body { display:flex; height:100vh; background:#f4f6f8; color:#333;}
+.sidebar { width:250px; background:#1f2937; color:#fff; display:flex; flex-direction:column; transition:width 0.3s; position:relative;}
+.sidebar:hover { width:300px; }
+.sidebar .logo { padding:20px; font-size:1.5rem; font-weight:600; text-align:center; border-bottom:1px solid rgba(255,255,255,0.1);}
+.sidebar .user-info { padding:20px; font-size:0.95rem; border-bottom:1px solid rgba(255,255,255,0.1); opacity:0; transition:opacity 0.3s;}
+.sidebar:hover .user-info { opacity:1; }
+.sidebar nav { flex-grow:1; padding:20px 0;}
+.sidebar nav a { display:block; padding:15px 25px; color:#fff; text-decoration:none; transition:background 0.2s, color 0.2s;}
+.sidebar nav a:hover { background:#374151; border-radius:6px; }
+.main-content { flex-grow:1; padding:40px; overflow-y:auto;}
+.main-content h1 { font-size:2rem; margin-bottom:20px; }
+.button { background:#3b82f6; color:#fff; border:none; padding:10px 20px; border-radius:6px; cursor:pointer; margin:5px 0; transition:background 0.2s; }
+.button:hover { background:#2563eb; }
+.logout-btn { background:#ef4444; color:#fff; border:none; padding:10px 20px; border-radius:6px; cursor:pointer; margin:20px; transition:background 0.2s; }
+.logout-btn:hover { background:#b91c1c; }
+
+.loan-card { background:#fff; padding:20px; margin-bottom:20px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.loan-card h3 { margin-bottom:10px; }
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="logo">Finance Hub</div>
+  <div class="user-info" id="userInfo">
+    <p id="userName">Name: </p>
+    <p id="userPhone">Phone: </p>
+  </div>
+  <nav>
+    <a href="#" onclick="showSection('availableLoans')">Available Loans</a>
+    <a href="#" onclick="showSection('requestLoan')">Request a Loan</a>
+    <a href="#" onclick="showSection('investLoan')">Invest in Loans</a>
+    <a href="#" onclick="showSection('loanHistory')">Loan History</a>
+    <a href="#" onclick="showSection('repayments')">Repayments</a>
+  </nav>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="main-content">
+  <h1>Peer-to-Peer Lending</h1>
+
+  <div id="availableLoans" class="section">
+    <h2>Available Loans</h2>
+    <div class="loan-card">
+      <h3>Loan 1 -  ₹500</h3>
+      <p>Borrower: John Doe</p>
+      <p>Interest Rate: 8% per month</p>
+      <button class="button">Invest</button>
+    </div>
+    <div class="loan-card">
+      <h3>Loan 2 -  ₹300</h3>
+      <p>Borrower: Jane Smith</p>
+      <p>Interest Rate: 10% per month</p>
+      <button class="button">Invest</button>
+    </div>
+  </div>
+
+  <div id="requestLoan" class="section" style="display:none;">
+    <h2>Request a Loan</h2>
+    <form id="loanForm">
+      <label>Amount: </label><br>
+      <input type="number" id="loanAmount" required><br><br>
+      <label>Interest Rate (%): </label><br>
+      <input type="number" id="loanRate" required><br><br>
+      <button type="submit" class="button">Submit Request</button>
+    </form>
+  </div>
+
+  <div id="investLoan" class="section" style="display:none;">
+    <h2>Invest in Loans</h2>
+    <p>Select a loan from Available Loans to invest.</p>
+  </div>
+
+  <div id="loanHistory" class="section" style="display:none;">
+    <h2>Loan History</h2>
+    <p>All your past loans and investments.</p>
+  </div>
+
+  <div id="repayments" class="section" style="display:none;">
+    <h2>Repayments</h2>
+    <p>Track repayments and due amounts here.</p>
+  </div>
+
+</div>
+
+<script>
+const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+if(currentUser){
+  document.getElementById('userName').textContent = `Name: ${currentUser.name}`;
+  document.getElementById('userPhone').textContent = `Phone: ${currentUser.phone}`;
+}else{
+  window.location.href = 'index.html';
+}
+
+function logout(){
+  localStorage.removeItem('currentUser');
+  window.location.href = 'index.html';
+}
+
+function showSection(sectionId){
+  document.querySelectorAll('.section').forEach(sec => sec.style.display='none');
+  document.getElementById(sectionId).style.display = 'block';
+}
+
+// Loan request submission
+document.getElementById('loanForm')?.addEventListener('submit', function(e){
+  e.preventDefault();
+  const amount = document.getElementById('loanAmount').value;
+  const rate = document.getElementById('loanRate').value;
+  alert(`Loan request submitted:  ₹${amount} at ${rate}%`);
+  document.getElementById('loanForm').reset();
+});
+</script>
+</body>
+</html>

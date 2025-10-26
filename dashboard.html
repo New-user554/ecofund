@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Finance Hub - Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin:0; padding:0; font-family:'Inter',sans-serif;}
+    body { display:flex; height:100vh; background:#f4f6f8; color:#333;}
+    /* Sidebar */
+    .sidebar { width:250px; background:#1f2937; color:#fff; display:flex; flex-direction:column; transition: width 0.3s; position:relative;}
+    .sidebar:hover { width:300px; }
+    .sidebar .logo { padding:20px; font-size:1.5rem; font-weight:600; text-align:center; border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar .user-info { padding:20px; font-size:0.95rem; border-bottom:1px solid rgba(255,255,255,0.1); opacity:0; transition:opacity 0.3s;}
+    .sidebar:hover .user-info { opacity:1; }
+    .sidebar nav { flex-grow:1; padding:20px 0;}
+    .sidebar nav a { display:block; padding:15px 25px; color:#fff; text-decoration:none; transition:background 0.2s, color 0.2s;}
+    .sidebar nav a:hover { background:#374151; border-radius:6px; }
+    .main-content { flex-grow:1; padding:40px; overflow-y:auto;}
+    .main-content h1 { font-size:2rem; margin-bottom:20px; }
+    .card-container { display:flex; gap:20px; flex-wrap:wrap;}
+    .card { background:#fff; padding:30px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.08); flex:1 1 200px; min-width:200px; cursor:pointer; transition: transform 0.2s, box-shadow 0.2s; text-align:center; }
+    .card:hover { transform: translateY(-5px); box-shadow:0 8px 20px rgba(0,0,0,0.12);}
+    .card h2 { margin-bottom:10px; font-size:1.25rem; color:#111827;}
+    .card p { color:#6b7280; }
+    .logout-btn { background:#ef4444; color:#fff; border:none; padding:10px 20px; border-radius:6px; cursor:pointer; margin:20px; transition:background 0.2s; }
+    .logout-btn:hover { background:#b91c1c; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">Finance Hub</div>
+    <div class="user-info" id="userInfo">
+      <p id="userName">Name: </p>
+      <p id="userPhone">Phone: </p>
+    </div>
+    <nav>
+      <a href="#" onclick="selectOption('Peer-to-Peer')">Peer-to-Peer</a>
+      <a href="#" onclick="selectOption('Chit Funding')">Chit Funding</a>
+      <a href="#" onclick="selectOption('Crowdfunding')">Crowdfunding</a>
+    </nav>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <h1 id="welcomeText">Welcome to Community Finance Hub</h1>
+    <div class="card-container">
+      <div class="card" onclick="selectOption('Peer-to-Peer')">
+        <h2>Peer-to-Peer</h2>
+        <p>Connect directly with lenders and borrowers.</p>
+      </div>
+      <div class="card" onclick="selectOption('Chit Funding')">
+        <h2>Chit Funding</h2>
+        <p>Participate in group savings & auctions.</p>
+      </div>
+      <div class="card" onclick="selectOption('Crowdfunding')">
+        <h2>Crowdfunding</h2>
+        <p>Raise funds for projects from multiple contributors.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (currentUser) {
+      document.getElementById('welcomeText').textContent = `🎉 Welcome, ${currentUser.name}!`;
+      document.getElementById('userName').textContent = `Name: ${currentUser.name}`;
+      document.getElementById('userPhone').textContent = `Phone: ${currentUser.phone}`;
+    } else {
+      window.location.href = 'index.html';
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'index.html';
+    }
+
+    function selectOption(option) {
+      switch(option) {
+        case 'Peer-to-Peer':
+          window.location.href = 'lending.html';
+          break;
+        case 'Chit Funding':
+          window.location.href = 'chitfund.html';
+          break;
+        case 'Crowdfunding':
+          window.location.href = 'crowdfunding.html';
+          break;
+        default:
+          console.error('Invalid option selected');
+      }
+    }
+  </script>
+</body>
+</html>

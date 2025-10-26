@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chit Funds with Spinning Wheel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;}
+body{display:flex;height:100vh;background:#f4f6f8;color:#333;}
+.sidebar{width:250px;background:#1f2937;color:#fff;display:flex;flex-direction:column;transition:width 0.3s;position:relative;}
+.sidebar:hover{width:300px;}
+.sidebar .logo{padding:20px;font-size:1.5rem;font-weight:600;text-align:center;border-bottom:1px solid rgba(255,255,255,0.1);}
+.sidebar .user-info{padding:20px;font-size:0.95rem;border-bottom:1px solid rgba(255,255,255,0.1);opacity:0;transition:opacity 0.3s;}
+.sidebar:hover .user-info{opacity:1;}
+.sidebar nav{flex-grow:1;padding:20px 0;}
+.sidebar nav a{display:block;padding:15px 25px;color:#fff;text-decoration:none;transition:background 0.2s,color 0.2s;}
+.sidebar nav a:hover{background:#374151;border-radius:6px;}
+.main-content{flex-grow:1;padding:40px;overflow-y:auto;}
+.main-content h1{font-size:2rem;margin-bottom:20px;}
+.button{background:#3b82f6;color:#fff;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;margin:5px 0;transition:0.2s;}
+.button:hover{background:#2563eb;}
+.logout-btn{background:#ef4444;color:#fff;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;margin:20px;transition:0.2s;}
+.logout-btn:hover{background:#b91c1c;}
+.card{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.1);margin-bottom:20px;position:relative;}
+.section{display:none;}
+.section.active{display:block;}
+.delete-btn{background:#ef4444;border:none;color:#fff;padding:6px 10px;border-radius:4px;cursor:pointer;position:absolute;top:10px;right:10px;font-size:0.8rem;}
+.reminder-btn{background:#f59e0b;border:none;color:#fff;padding:6px 10px;border-radius:4px;cursor:pointer;margin-top:10px;}
+.wheel-wrapper{text-align:center;margin-top:20px;}
+canvas{border-radius:50%;border:4px solid #0ea5a4;}
+.wheel-pointer{width:0;height:0;margin:10px auto;border-left:15px solid transparent;border-right:15px solid transparent;border-bottom:30px solid #ef4444;}
+.winner-box{text-align:center;font-size:1.2rem;margin-top:15px;color:#0ea5a4;font-weight:600;}
+.reminder-text{text-align:center;color:#f59e0b;margin-top:10px;font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">Finance Hub</div>
+  <div class="user-info" id="userInfo">
+    <p id="userName">Name: Keerthana</p>
+    <p id="userPhone">Phone: 9876543210</p>
+  </div>
+  <nav>
+    <a href="#" onclick="showSection('myChits')">My Chits</a>
+    <a href="#" onclick="showSection('joinChit')">Join New Chit</a>
+    <a href="#" onclick="showSection('upcomingPayments')">Upcoming Payments</a>
+    <a href="#" onclick="showSection('wheel')">Spin Payout</a>
+  </nav>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="main-content">
+  <h1>Chit Funds</h1>
+
+  <!-- My Chits -->
+  <div id="myChits" class="section active">
+    <h2>My Chits</h2>
+    <div id="noChits" class="card">You haven’t joined any chit fund yet.</div>
+    <div id="chitList"></div>
+  </div>
+
+  <!-- Join New Chit -->
+  <div id="joinChit" class="section">
+    <h2>Join New Chit</h2>
+    <div class="card">
+      <label>Chit Name</label>
+      <input type="text" id="chitName"><br><br>
+      <label>Contribution (₹)</label>
+      <input type="number" id="chitContribution"><br><br>
+      <label>Next Payment Date</label>
+      <input type="date" id="chitNext"><br><br>
+      <label>Members (comma separated)</label>
+      <input type="text" id="chitMembers" placeholder="John, Jane, Alice"><br><br>
+      <button class="button" onclick="addChit()">Join Chit</button>
+    </div>
+  </div>
+
+  <!-- Upcoming Payments -->
+  <div id="upcomingPayments" class="section">
+    <h2>Upcoming Payments</h2>
+    <div id="paymentList"></div>
+  </div>
+
+  <!-- Spin Wheel -->
+  <div id="wheel" class="section">
+    <h2>Spin Payout Wheel</h2>
+    <select id="wheelSelect" class="button" style="width:100%;margin-bottom:10px;">
+      <option value="">Select Chit</option>
+    </select>
+
+    <div class="wheel-wrapper">
+      <div class="wheel-pointer"></div>
+      <canvas id="spinWheel" width="300" height="300"></canvas>
+      <div><button class="button" onclick="spinWheel()">SPIN</button></div>
+      <div id="winnerBox" class="winner-box"></div>
+      <div id="reminderBox" class="reminder-text"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- Sidebar ---
+function logout(){alert('Logout successful');}
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// --- CHIT DATA ---
+let chits = JSON.parse(localStorage.getItem('myChits')||'[]');
+
+function renderChits(){
+  const list=document.getElementById('chitList');
+  const payments=document.getElementById('paymentList');
+  const wheelSel=document.getElementById('wheelSelect');
+  list.innerHTML='';payments.innerHTML='';wheelSel.innerHTML='<option value="">Select Chit</option>';
+  
+  if(chits.length===0){document.getElementById('noChits').style.display='block';return;}
+  document.getElementById('noChits').style.display='none';
+
+  chits.forEach((c,i)=>{
+    const card=document.createElement('div');card.className='card';
+    card.innerHTML=`
+      <strong>${c.name}</strong><br>
+      Contribution: ₹${c.contribution}<br>
+      Next Payment: ${c.next}<br>
+      Members: ${c.members.join(', ')}<br>
+      <button class="delete-btn" onclick="deleteChit(${i})">Delete</button>
+      <button class="reminder-btn" onclick="setReminder('${c.name}','${c.next}')">Set Reminder</button>
+    `;
+    list.appendChild(card);
+
+    const pay=document.createElement('div');pay.className='card';
+    const daysLeft=Math.max(0,Math.ceil((new Date(c.next)-new Date())/86400000));
+    pay.innerHTML=`${c.name}: ₹${c.contribution} due in ${daysLeft} day(s)`;
+    payments.appendChild(pay);
+
+    const opt=document.createElement('option');
+    opt.value=i;opt.text=c.name;
+    wheelSel.appendChild(opt);
+  });
+}
+renderChits();
+
+function addChit(){
+  const name=document.getElementById('chitName').value.trim();
+  const contribution=document.getElementById('chitContribution').value;
+  const next=document.getElementById('chitNext').value;
+  const membersText=document.getElementById('chitMembers').value.trim();
+  if(!name||!contribution||!next||!membersText){alert('Fill all fields');return;}
+  const members=membersText.split(',').map(m=>m.trim()).filter(m=>m);
+  chits.push({name,contribution,next,members});
+  localStorage.setItem('myChits',JSON.stringify(chits));
+  document.getElementById('chitName').value='';
+  document.getElementById('chitContribution').value='';
+  document.getElementById('chitNext').value='';
+  document.getElementById('chitMembers').value='';
+  renderChits();
+}
+
+// --- Delete Chit ---
+function deleteChit(index){
+  if(confirm('Delete this chit fund?')){
+    chits.splice(index,1);
+    localStorage.setItem('myChits',JSON.stringify(chits));
+    renderChits();
+  }
+}
+
+// --- Reminder System ---
+function setReminder(name,date){
+  const daysLeft=Math.ceil((new Date(date)-new Date())/86400000);
+  document.getElementById('reminderBox').innerText=
+    `🔔 Reminder set for ${name}: Payment due in ${daysLeft} day(s).`;
+  alert(`Reminder set for ${name}!`);
+}
+
+// --- SPINNING WHEEL ---
+const canvas=document.getElementById('spinWheel');
+const ctx=canvas.getContext('2d');
+let currentAngle=0,spinning=false,members=[],selectedChit=null;
+
+document.getElementById('wheelSelect').addEventListener('change',e=>{
+  selectedChit=chits[e.target.value];
+  if(selectedChit){members=selectedChit.members;drawWheel();}
+  else{ctx.clearRect(0,0,canvas.width,canvas.height);}
+});
+
+function drawWheel(){
+  const size=canvas.width, radius=size/2;
+  const sliceAngle=2*Math.PI/members.length;
+  ctx.clearRect(0,0,size,size);
+  for(let i=0;i<members.length;i++){
+    const startAngle=i*sliceAngle;
+    const endAngle=startAngle+sliceAngle;
+    ctx.beginPath();
+    ctx.moveTo(radius,radius);
+    ctx.arc(radius,radius,radius,startAngle,endAngle);
+    ctx.fillStyle=`hsl(${i*360/members.length},70%,60%)`;
+    ctx.fill();
+    ctx.save();
+    ctx.translate(radius,radius);
+    ctx.rotate(startAngle+sliceAngle/2);
+    ctx.textAlign='right';
+    ctx.fillStyle='#fff';
+    ctx.font='bold 14px Inter';
+    ctx.fillText(members[i],radius-10,5);
+    ctx.restore();
+  }
+}
+
+function spinWheel(){
+  if(spinning||!selectedChit){alert('Select a chit to spin');return;}
+  spinning=true;
+  const duration=4000;
+  const rotations=5;
+  const finalAngle=Math.random()*2*Math.PI;
+  const totalAngle=rotations*2*Math.PI+finalAngle;
+  const start=currentAngle;
+  const startTime=performance.now();
+
+  function animate(now){
+    const elapsed=now-startTime;
+    const progress=Math.min(elapsed/duration,1);
+    const eased=1-Math.pow(1-progress,3);
+    const angle=start+eased*(totalAngle-start);
+    currentAngle=angle;
+    ctx.save();
+    ctx.translate(canvas.width/2,canvas.height/2);
+    ctx.rotate(angle);
+    ctx.translate(-canvas.width/2,-canvas.height/2);
+    drawWheel();
+    ctx.restore();
+    if(progress<1){requestAnimationFrame(animate);}
+    else{
+      const sliceAngle=2*Math.PI/members.length;
+      const index=Math.floor(((2*Math.PI-finalAngle)%(2*Math.PI))/sliceAngle);
+      const winner=members[index];
+      document.getElementById('winnerBox').innerText=`🎉 Winner: ${winner} for ${selectedChit.name}!`;
+      spinning=false;
+    }
+  }
+  requestAnimationFrame(animate);
+}
+</script>
+</body>
+</html>

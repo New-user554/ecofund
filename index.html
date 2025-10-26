@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Page</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #f8fbff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      display: flex;
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      overflow: hidden;
+      width: 900px;
+      max-width: 95%;
+    }
+
+    /* Left Illustration */
+    .left {
+      flex: 1;
+      background: #eaf2ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 30px;
+    }
+
+    .left img {
+      width: 85%;
+      max-width: 350px;
+    }
+
+    /* Right Login Box */
+    .right {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fff;
+    }
+
+    .login-box {
+      width: 80%;
+      border: 2px solid #000;
+      border-radius: 8px;
+      padding: 30px 25px;
+      text-align: left;
+    }
+
+    .login-box h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #111;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #222;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-bottom: 1px solid #000;
+      margin-bottom: 20px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .login-button {
+      display: flex;
+      justify-content: center;
+      margin-top: 15px;
+    }
+
+    .login-button button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .login-button img {
+      width: 45px;
+      transition: 0.3s;
+    }
+
+    .login-button img:hover {
+      transform: scale(1.1);
+    }
+
+    .create {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .create a {
+      color: #000;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .create a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        width: 95%;
+      }
+
+      .left {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left">
+      <img src="https://cdn-icons-png.flaticon.com/512/679/679720.png" alt="Login illustration">
+    </div>
+    <div class="right">
+      <div class="login-box">
+        <h2>LOGIN</h2>
+        <form id="loginForm">
+          <label>📞 PHONE NUMBER:</label>
+          <input type="tel" id="phone" placeholder="Enter phone number" required>
+
+          <label>🔒  PASSWORD:</label>
+          <input type="password" id="password" placeholder="Enter password" required>
+
+          <div class="login-button">
+            <button type="submit">
+              <img src="https://cdn-icons-png.flaticon.com/512/1828/1828395.png" alt="Login icon">
+            </button>
+          </div>
+
+          <div class="create">
+            <p>To create a account... <a href="register.html">Click here</a></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById("loginForm");
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const phone = document.getElementById("phone").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      const users = JSON.parse(localStorage.getItem("users")) || [];
+      const user = users.find(u => u.phone === phone && u.password === password);
+
+      if (user) {
+        alert(`🎉 Welcome back, ${user.name || "User"}!`);
+        localStorage.setItem("currentUser", JSON.stringify(user));
+        window.location.href = "dashboard.html";
+      } else {
+        alert("❌ Incorrect phone number or password.");
+      }
+    });
+  </script>
+</body>
+</html>

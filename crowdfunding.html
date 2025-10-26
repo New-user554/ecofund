@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Community Finance Hub - Crowdfunding</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin:0; padding:0; font-family:'Inter',sans-serif;}
+    body { display:flex; min-height:100vh; background:#f4f6f8; color:#333;}
+    
+    /* Sidebar */
+    .sidebar { width:250px; background:#1f2937; color:#fff; display:flex; flex-direction:column; transition: width 0.3s;}
+    .sidebar:hover { width:300px; }
+    .sidebar .logo { padding:20px; font-size:1.5rem; font-weight:600; text-align:center; border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar .user-info { padding:20px; font-size:0.95rem; border-bottom:1px solid rgba(255,255,255,0.1); opacity:0; transition:opacity 0.3s;}
+    .sidebar:hover .user-info { opacity:1; }
+    .sidebar nav { flex-grow:1; padding:20px 0;}
+    .sidebar nav a { display:block; padding:15px 25px; color:#fff; text-decoration:none; transition:background 0.2s, color 0.2s;}
+    .sidebar nav a:hover { background:#374151; border-radius:6px; }
+    .logout-btn { background:#ef4444; color:#fff; border:none; padding:10px 20px; border-radius:6px; cursor:pointer; margin:20px; transition:background 0.2s; }
+    .logout-btn:hover { background:#b91c1c; }
+
+    /* Main content */
+    .main-content { flex-grow:1; padding:40px; overflow-y:auto;}
+    .main-content h1 { font-size:2rem; margin-bottom:20px; }
+
+    /* Campaign cards */
+    .campaign-container { display:flex; flex-direction:column; gap:20px;}
+    .campaign { background:#fff; padding:20px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.08);}
+    .campaign h3 { margin-bottom:10px; color:#111827;}
+    .campaign p { margin-bottom:6px; color:#6b7280;}
+    .progress-bar {height:10px; border-radius:5px; background:#e0e0e0; overflow:hidden; margin:.6rem 0;}
+    .progress {height:100%; background:#2b59c3; width:0%; transition:width .5s ease;}
+    .primary {cursor:pointer; border:none; border-radius:6px; padding:.6rem 1.2rem; font-weight:600; background:#2b59c3; color:white; margin-right:8px;}
+    .primary:hover {background:#2349a8;}
+    .like-btn {background:none; border:none; color:#2b59c3; font-weight:600; cursor:pointer; margin-right:8px;}
+    .comments {margin-top:1rem; border-top:1px solid #eee; padding-top:.5rem;}
+    .comment-box {display:flex; gap:.5rem; margin-top:.5rem;}
+    .comment-box input {flex:1; padding:.4rem;}
+    
+    /* Modal */
+    .modal-back {position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.4); display:none; align-items:center; justify-content:center;}
+    .modal {background:white; border-radius:10px; padding:1.5rem; width:90%; max-width:500px; box-shadow:0 4px 15px rgba(0,0,0,.3);}
+    input, textarea, select {width:100%; padding:.6rem; margin:.4rem 0 1rem; border:1px solid #ccc; border-radius:6px;}
+
+    /* Toast */
+    .toast {position:fixed; top:1rem; right:1rem; background:#2b59c3; color:white; padding:.8rem 1.2rem; border-radius:8px; opacity:0; transition:opacity .4s;}
+    .toast.show {opacity:1;}
+
+    /* Chatbot */
+    .chatbot {position:fixed; bottom:1rem; right:1rem; background:#fff; border:1px solid #ccc; border-radius:10px; width:300px; display:none; flex-direction:column; box-shadow:0 4px 10px rgba(0,0,0,.2);}
+    .chat-header {background:#2b59c3; color:white; padding:.5rem 1rem; border-radius:10px 10px 0 0; font-weight:600;}
+    .chat-messages {padding:1rem; height:200px; overflow-y:auto; font-size:.9rem;}
+    .chat-input {display:flex; padding:.5rem; border-top:1px solid #ccc;}
+    .chat-input input {flex:1; padding:.4rem;}
+    .chat-input button {background:#2b59c3; color:white; border:none; padding:.4rem .8rem; border-radius:6px;}
+    #chatToggle {position:fixed; bottom:1rem; right:1rem; background:#2b59c3; color:white; border:none; padding:.8rem 1rem; border-radius:50%; cursor:pointer; font-size:1.2rem;}
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">Finance Hub</div>
+    <div class="user-info" id="userInfo">
+      <p id="userName">Name: </p>
+      <p id="userPhone">Phone: </p>
+    </div>
+    <nav>
+      <a href="#">Peer-to-Peer</a>
+      <a href="#">Chit Funding</a>
+      <a href="#">Crowdfunding</a>
+    </nav>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <h1>🎉 Crowdfunding Campaigns</h1>
+    <button class="primary" onclick="openModal()">+ Create Campaign</button>
+    <div class="campaign-container" id="campaignList"></div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-back" id="modalBack">
+    <div class="modal">
+      <h3>Create New Campaign</h3>
+      <select id="purpose">
+        <option value="">Select Purpose</option>
+        <option>Medical</option>
+        <option>Education</option>
+        <option>Business / Startup</option>
+        <option>Charity / NGO</option>
+        <option>Personal / Family Support</option>
+      </select>
+
+      <select id="forWhom">
+        <option value="">For Whom?</option>
+        <option>Self</option>
+        <option>Friend</option>
+        <option>Family</option>
+        <option>Community</option>
+        <option>NGO</option>
+      </select>
+
+      <input type="text" id="name" placeholder="Full Name">
+      <input type="text" id="phone" placeholder="Phone Number">
+      <input type="number" id="goal" placeholder="Amount Needed (₹)">
+      <textarea id="interest" rows="3" placeholder="Purpose / Details..."></textarea>
+
+      <button class="primary" id="saveCampaign">Save Campaign</button>
+      <button onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Chatbot -->
+  <div class="chatbot" id="chatbot">
+    <div class="chat-header">💬 Support Chat</div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" placeholder="Type your message..." />
+      <button onclick="sendMsg()">Send</button>
+    </div>
+  </div>
+  <button id="chatToggle">💬</button>
+
+  <script>
+    let campaigns = [];
+
+    function showToast(msg){
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(()=> t.classList.remove('show'), 3000);
+    }
+
+    function openModal(){ document.getElementById('modalBack').style.display='flex'; }
+    function closeModal(){ document.getElementById('modalBack').style.display='none'; }
+
+    document.getElementById('saveCampaign').onclick=()=>{
+      const purpose=document.getElementById('purpose').value.trim();
+      const forWhom=document.getElementById('forWhom').value.trim();
+      const name=document.getElementById('name').value.trim();
+      const phone=document.getElementById('phone').value.trim();
+      const goal=Number(document.getElementById('goal').value);
+      const interest=document.getElementById('interest').value.trim();
+
+      if(!purpose||!forWhom||!name||!phone||!goal||!interest){
+        showToast("Please fill all fields");
+        return;
+      }
+
+      campaigns.push({
+        id:crypto.randomUUID(),
+        purpose, forWhom, name, phone, goal, raised:0,
+        interest, comments:[], likes:0
+      });
+
+      closeModal(); render(); showToast("Campaign created!");
+    };
+
+    function contribute(id){
+      const amt = prompt("Enter amount to contribute (₹):");
+      if(!amt) return;
+      const c = campaigns.find(c=>c.id===id);
+      c.raised += Number(amt);
+      if(c.raised > c.goal) c.raised = c.goal;
+      render();
+      showToast(`You contributed ₹${amt} to ${c.name}'s campaign!`);
+      simulatePush(`🎉 Thanks for supporting ${c.name}! Your ₹${amt} donation helps a lot.`);
+    }
+
+    function toggleLike(id){
+      const c = campaigns.find(c=>c.id===id);
+      c.likes++;
+      render();
+    }
+
+    function addComment(id){
+      const input = document.getElementById(`commentInput-${id}`);
+      const text = input.value.trim();
+      if(!text) return;
+      const c = campaigns.find(c=>c.id===id);
+      c.comments.push(text);
+      input.value='';
+      render();
+    }
+
+    function simulatePush(msg){
+      const n = document.createElement('div');
+      n.textContent = msg;
+      n.style.position='fixed';
+      n.style.bottom='1rem';
+      n.style.left='50%';
+      n.style.transform='translateX(-50%)';
+      n.style.background='#2b59c3';
+      n.style.color='white';
+      n.style.padding='.8rem 1.2rem';
+      n.style.borderRadius='8px';
+      n.style.boxShadow='0 4px 10px rgba(0,0,0,.2)';
+      document.body.appendChild(n);
+      setTimeout(()=> n.remove(), 4000);
+    }
+
+    // Chatbot
+    const chatbot = document.getElementById('chatbot');
+    const chatToggle = document.getElementById('chatToggle');
+    chatToggle.onclick = () => chatbot.style.display = chatbot.style.display==='flex' ? 'none' : 'flex';
+
+    function sendMsg(){
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if(!msg) return;
+      const box = document.getElementById('chatMessages');
+      box.innerHTML += `<div><b>You:</b> ${msg}</div>`;
+      input.value='';
+      setTimeout(()=>{ 
+        const reply = getBotReply(msg);
+        box.innerHTML += `<div><b>Bot:</b> ${reply}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 800);
+    }
+
+    function getBotReply(msg){
+      msg = msg.toLowerCase();
+      if(msg.includes('hello')||msg.includes('hi')) return "Hello! How can I assist you today?";
+      if(msg.includes('donate')) return "Click 'Contribute' on a campaign to donate securely.";
+      if(msg.includes('create')) return "Use '+ Create Campaign' button and fill in your details.";
+      return "I'm your crowdfunding assistant — here to help!";
+    }
+
+    // Render
+    function render(){
+      const list=document.getElementById('campaignList');
+      if(campaigns.length===0){ list.innerHTML="<p>No active campaigns yet.</p>"; return; }
+      list.innerHTML=campaigns.map(c=>{
+        const percent = Math.min(100,(c.raised/c.goal*100)).toFixed(1);
+        const commentsHTML = c.comments.map(cm=>`<p>💬 ${cm}</p>`).join('');
+        return `<div class="campaign">
+          <h3>${c.purpose} Campaign for ${c.forWhom}</h3>
+          <p><b>Name:</b> ${c.name}</p>
+          <p><b>Phone:</b> ${c.phone}</p>
+          <p><b>Reason:</b> ${c.interest}</p>
+          <div class="progress-bar"><div class="progress" style="width:${percent}%"></div></div>
+          <p><b>₹${c.raised}</b> raised of ₹${c.goal} (${percent}%)</p>
+          <button class="primary" onclick="contribute('${c.id}')">Contribute</button>
+          <button class="like-btn" onclick="toggleLike('${c.id}')">❤️ ${c.likes} Likes</button>
+          <div class="comments">
+            ${commentsHTML}
+            <div class="comment-box">
+              <input type="text" id="commentInput-${c.id}" placeholder="Add a comment...">
+              <button onclick="addComment('${c.id}')">Post</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    render();
+
+    // Simulate user data
+    const currentUser = {name:'John Doe', phone:'9876543210'};
+    document.getElementById('userName').textContent = `Name: ${currentUser.name}`;
+    document.getElementById('userPhone').textContent = `Phone: ${currentUser.phone}`;
+    function logout(){ alert('Logging out...'); }
+  </script>
+</body>
+</html>
